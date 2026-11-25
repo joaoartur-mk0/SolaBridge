@@ -7,6 +7,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
+import { SolaSeal } from "../../components/layout/SolaSeal";
 
 const highlights = [
   {
@@ -103,9 +104,12 @@ export function LoginPage() {
           ))}
         </div>
 
-        <p className="relative text-xs text-slate-600">
-          © {new Date().getFullYear()} SolaBridge. Projeto acadêmico de gestão contábil.
-        </p>
+        <div className="relative flex items-end justify-between gap-6">
+          <p className="text-xs text-slate-600">
+            © {new Date().getFullYear()} SolaBridge. Projeto acadêmico de gestão contábil.
+          </p>
+          <SolaSeal />
+        </div>
       </div>
 
       <div className="flex w-full flex-1 flex-col items-center justify-center px-6 py-12 lg:w-1/2">
@@ -174,6 +178,11 @@ export function LoginPage() {
               </Button>
             </form>
           </Card>
+
+          {/* No celular o painel da esquerda some; o selo da casa vem para cá */}
+          <div className="mt-8 flex justify-center lg:hidden">
+            <SolaSeal />
+          </div>
         </div>
       </div>
     </div>

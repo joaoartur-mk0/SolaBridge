@@ -2,10 +2,11 @@ import { NavLink } from "react-router-dom";
 
 import { cn } from "../../utils/cn";
 import { navigationGroups } from "./navigation";
+import { SolaSeal } from "./SolaSeal";
 
 export function Sidebar() {
   return (
-    <aside className="hidden min-h-screen w-72 border-r border-slate-800 bg-slate-950 px-4 py-6 lg:block">
+    <aside className="hidden min-h-screen w-72 border-r border-slate-800 bg-slate-950 px-4 py-6 lg:flex lg:flex-col">
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-light">
           SolaBridge
@@ -49,6 +50,10 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
+
+      <div className="mt-auto flex justify-center border-t border-slate-800 pt-4">
+        <SolaSeal />
+      </div>
     </aside>
   );
 }
