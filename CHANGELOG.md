@@ -17,6 +17,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - O ícone da aba do navegador deixou de ser o raio roxo padrão do Vite e passou a ser a ponte em treliça do logo da SolaBridge.
 - A aba do navegador agora mostra o título "SolaBridge", em vez de "solabridge".
 
+### Corrigido
+
+- A DRE passou a usar o saldo líquido das contas.
+- Erros da API deixaram de virar todos "erro 500": cada um volta com o status certo.
+- O ambiente local com Docker Compose voltou a subir.
+
+### Segurança
+
+- Ações sensíveis passaram a exigir papel de administrador, e o login passou a ter limite de tentativas.
+- As validações de cadastro só aceitam registros do próprio tenant, sem enxergar dados de outras empresas.
+- As imagens Docker de produção foram endurecidas.
+
 ## [0.1.0] - 2026-09-17
 
 ### Adicionado
