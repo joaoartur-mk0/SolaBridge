@@ -7,7 +7,7 @@
 |
 | Sem curingas. Em produção o padrão já são EXATAMENTE as duas origens
 | autorizadas. Ambientes locais podem sobrescrever via a variável de ambiente
-| CORS_ALLOWED_ORIGINS (lista separada por vírgula), ex.: no backend/.env local:
+| CORS_ALLOWED_ORIGINS (lista separada por vírgula) no `.env` da raiz:
 |   CORS_ALLOWED_ORIGINS=http://localhost:5173
 |
 */
@@ -20,7 +20,7 @@ $allowedOrigins = array_values(
                 ",",
                 env(
                     "CORS_ALLOWED_ORIGINS",
-                    "http://bridge.solasoftware.com.br,https://teste.getisolucoes.com.br",
+                    "https://bridge.solasoftware.com.br,https://teste.getisolucoes.com.br",
                 ),
             ),
         ),

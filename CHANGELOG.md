@@ -11,23 +11,27 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - Selo "SolaSoftware · Soli Deo Gloria" no menu lateral e na tela de login.
 - Ícone para a tela inicial do celular (apple-touch-icon).
+- Arquivo `.env.example` único na raiz do projeto e guia de ambiente/deploy em `docs/DEPLOY.md`.
 
 ### Modificado
 
 - O ícone da aba do navegador deixou de ser o raio roxo padrão do Vite e passou a ser a ponte em treliça do logo da SolaBridge.
 - A aba do navegador agora mostra o título "SolaBridge", em vez de "solabridge".
+- Os arquivos `docker-compose.yml` (local) e `docker-compose.prod.yml` (produção) foram movidos para a raiz do projeto, passando a ler um único `.env` na raiz com validação obrigatória de segredos em produção e parametrização de domínio/Traefik.
 
 ### Corrigido
 
 - A DRE passou a usar o saldo líquido das contas.
 - Erros da API deixaram de virar todos "erro 500": cada um volta com o status certo.
 - O ambiente local com Docker Compose voltou a subir.
+- Origem padrão de CORS atualizada para HTTPS (`https://bridge.solasoftware.com.br`) e credenciais Pluggy migradas para `config/services.php` (compatível com `config:cache`).
 
 ### Segurança
 
 - Ações sensíveis passaram a exigir papel de administrador, e o login passou a ter limite de tentativas.
 - As validações de cadastro só aceitam registros do próprio tenant, sem enxergar dados de outras empresas.
 - As imagens Docker de produção foram endurecidas.
+- Removido `frontend/.env` do controle de versão e reforçado o `.gitignore` da raiz para bloquear `.env` e `.env.*`.
 
 ## [0.1.0] - 2026-09-17
 

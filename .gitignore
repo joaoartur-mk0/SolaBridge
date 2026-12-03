@@ -14,6 +14,11 @@ dist-ssr
 # Dockerfile de desenvolvimento do backend deve ser versionado.
 !infra/Dockerfile.backend.local
 
+# Variáveis de ambiente (apenas .env.example da raiz é versionado)
+.env
+.env.*
+!/.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

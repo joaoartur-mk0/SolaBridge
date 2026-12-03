@@ -8,8 +8,8 @@ class PluggyOpenFinanceController extends Controller
 {
     public function getConnectToken(Request $request)
     {
-        $clientId = env("PLUGGY_CLIENT_ID");
-        $clientSecret = env("PLUGGY_CLIENT_SECRET");
+        $clientId = config("services.pluggy.client_id");
+        $clientSecret = config("services.pluggy.client_secret");
 
         $authResponse = Http::post("https://api.pluggy.ai/auth", [
             "clientId" => $clientId,
