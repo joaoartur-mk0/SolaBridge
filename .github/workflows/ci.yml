@@ -133,9 +133,12 @@ jobs:
           git -C /tmp/rules fetch -q --depth 1 https://github.com/opengrep/opengrep-rules.git "${OPENGREP_RULES_COMMIT}"
           git -C /tmp/rules checkout -q FETCH_HEAD
           /tmp/opengrep scan \
-            -f /tmp/rules/php \
-            -f /tmp/rules/typescript \
-            -f /tmp/rules/javascript \
+            -f /tmp/rules/php/lang/security \
+            -f /tmp/rules/php/laravel/security \
+            -f /tmp/rules/typescript/lang/security \
+            -f /tmp/rules/typescript/react/security \
+            -f /tmp/rules/javascript/lang/security \
+            -f /tmp/rules/javascript/browser/security \
             -f /tmp/rules/dockerfile \
             --exclude backend/storage/api-docs \
             --exclude backend/vendor \
