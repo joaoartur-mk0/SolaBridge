@@ -1,0 +1,187 @@
+name: CI - SolaBridge
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend-test:
+    name: Backend (Postgres 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: solabridge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d solabridge_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:U29sYUJyaWRnZVRlc3RpbmdLZXlPbmx5MzJCeXRlcyE=
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_DATABASE: solabridge_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configurar PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, pgsql, pdo_sqlite, mbstring, xml, bcmath, gd
+          tools: composer:v2
+          coverage: none
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+      - name: Instalar dependências PHP
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Testes (PostgreSQL 16)
+        working-directory: backend
+        run: composer test
+      - name: OpenAPI / Swagger
+        working-directory: backend
+        run: php artisan l5-swagger:generate
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências
+        working-directory: frontend
+        run: npm ci
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+      - name: Build e verificação de tipos
+        working-directory: frontend
+        run: npm run build
+      - name: Auditoria das dependências de produção
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+
+  lint:
+    name: Lint (Backend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configurar PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, xml, bcmath
+          tools: composer:v2
+          coverage: none
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+      - name: Validar composer.json e composer.lock
+        working-directory: backend
+        run: composer validate --strict
+      - name: Instalar dependências PHP
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Laravel Pint
+        working-directory: backend
+        run: ./vendor/bin/pint --test
+
+  sast:
+    name: SAST (opengrep)
+    runs-on: ubuntu-latest
+    env:
+      OPENGREP_VERSION: v2.1.0
+      OPENGREP_SHA256: d6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974
+      OPENGREP_RULES_COMMIT: f1d2b562b414783763fd02a6ed2736eaed622efa
+    steps:
+      - uses: actions/checkout@v5
+      - name: opengrep
+        run: |
+          curl -fsSLo /tmp/opengrep "https://github.com/opengrep/opengrep/releases/download/${OPENGREP_VERSION}/opengrep_linux_x86"
+          echo "${OPENGREP_SHA256}  /tmp/opengrep" | sha256sum -c -
+          chmod +x /tmp/opengrep
+          git init -q /tmp/rules
+          git -C /tmp/rules fetch -q --depth 1 https://github.com/opengrep/opengrep-rules.git "${OPENGREP_RULES_COMMIT}"
+          git -C /tmp/rules checkout -q FETCH_HEAD
+          /tmp/opengrep scan \
+            -f /tmp/rules/php \
+            -f /tmp/rules/typescript \
+            -f /tmp/rules/javascript \
+            -f /tmp/rules/dockerfile \
+            --exclude backend/storage/api-docs \
+            --exclude backend/vendor \
+            --exclude frontend/node_modules \
+            --exclude frontend/dist \
+            --error .
+
+  vuln:
+    name: Vulnerabilidades (Composer)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configurar PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+      - name: composer audit
+        working-directory: backend
+        run: composer audit --locked --no-dev --abandoned=ignore
+
+  image:
+    name: Imagens Docker e Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validar docker-compose local e prod
+        run: |
+          docker compose config -q
+          docker compose --env-file .env.example config -q
+          if docker compose -f docker-compose.prod.yml --env-file .env.example config -q 2>/dev/null; then
+            echo "Erro: docker-compose.prod.yml deveria falhar sem APP_KEY/DB_PASSWORD"
+            exit 1
+          fi
+          APP_KEY=base64:U29sYUJyaWRnZUNJS2V5T25seTMyQnl0ZXNMb25nMDA= \
+          DB_DATABASE=solabridge_ci \
+          DB_USERNAME=solabridge_ci \
+          DB_PASSWORD=ci_placeholder_password \
+            docker compose -f docker-compose.prod.yml config -q
+      - name: Build imagem backend (prod)
+        run: docker build -f infra/Dockerfile.backend.prod -t solabridge-backend:ci backend
+      - name: Build imagem frontend (prod)
+        run: >-
+          docker build
+          -f infra/Dockerfile.frontend
+          --build-arg VITE_API_BASE_URL=https://bridge.solasoftware.com.br/api/v1
+          -t solabridge-frontend:ci
+          frontend

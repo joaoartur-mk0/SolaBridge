@@ -12,12 +12,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Selo "SolaSoftware · Soli Deo Gloria" no menu lateral e na tela de login.
 - Ícone para a tela inicial do celular (apple-touch-icon).
 - Arquivo `.env.example` único na raiz do projeto e guia de ambiente/deploy em `docs/DEPLOY.md`.
+- Esteira de CI no GitHub Actions (`.github/workflows/ci.yml`) com testes em PostgreSQL 16, validação de frontend, Laravel Pint, SAST com OpenGrep, auditoria de dependências e build das imagens Docker.
 
 ### Modificado
 
 - O ícone da aba do navegador deixou de ser o raio roxo padrão do Vite e passou a ser a ponte em treliça do logo da SolaBridge.
 - A aba do navegador agora mostra o título "SolaBridge", em vez de "solabridge".
 - Os arquivos `docker-compose.yml` (local) e `docker-compose.prod.yml` (produção) foram movidos para a raiz do projeto, passando a ler um único `.env` na raiz com validação obrigatória de segredos em produção e parametrização de domínio/Traefik.
+- Requisito mínimo do backend atualizado para PHP 8.4 (`backend/composer.json`) com dependências atualizadas para auditoria limpa.
 
 ### Corrigido
 
