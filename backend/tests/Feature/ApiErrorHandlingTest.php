@@ -12,34 +12,34 @@ class ApiErrorHandlingTest extends TestCase
 
     public function test_validacao_retorna_422_com_erros(): void
     {
-        $this->postJson("/api/v1/login", [])
+        $this->postJson('/api/v1/login', [])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(["email", "password"]);
+            ->assertJsonValidationErrors(['email', 'password']);
     }
 
     public function test_rota_protegida_sem_token_retorna_401(): void
     {
-        $this->getJson("/api/v1/customers")->assertStatus(401);
+        $this->getJson('/api/v1/customers')->assertStatus(401);
     }
 
     public function test_registro_inexistente_retorna_404(): void
     {
         $this->autenticar($this->criarTenant());
 
-        $this->getJson("/api/v1/compras/999")
+        $this->getJson('/api/v1/compras/999')
             ->assertStatus(404)
-            ->assertJson(["success" => false]);
+            ->assertJson(['success' => false]);
     }
 
     public function test_id_nao_numerico_retorna_404(): void
     {
         $this->autenticar($this->criarTenant());
 
-        $this->getJson("/api/v1/compras/abc")->assertStatus(404);
+        $this->getJson('/api/v1/compras/abc')->assertStatus(404);
     }
 
     public function test_rota_inexistente_retorna_404(): void
     {
-        $this->getJson("/api/v1/nao-existe")->assertStatus(404);
+        $this->getJson('/api/v1/nao-existe')->assertStatus(404);
     }
 }

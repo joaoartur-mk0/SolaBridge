@@ -21,57 +21,57 @@ class TenantController extends Controller
 
     #[
         OA\Post(
-            path: "/tenants",
-            summary: "Registra uma nova Empresa (Tenant) e seu Administrador",
-            tags: ["Onboarding"],
+            path: '/tenants',
+            summary: 'Registra uma nova Empresa (Tenant) e seu Administrador',
+            tags: ['Onboarding'],
             requestBody: new OA\RequestBody(
                 required: true,
-                description: "Payload (JSON) com os dados da empresa e do usuário dono.",
+                description: 'Payload (JSON) com os dados da empresa e do usuário dono.',
                 content: new OA\JsonContent(
                     required: [
-                        "tipo_pessoa",
-                        "documento",
-                        "nome",
-                        "admin_name",
-                        "admin_email",
-                        "admin_password",
+                        'tipo_pessoa',
+                        'documento',
+                        'nome',
+                        'admin_name',
+                        'admin_email',
+                        'admin_password',
                     ],
                     properties: [
                         new OA\Property(
-                            property: "tipo_pessoa",
-                            type: "string",
-                            example: "PJ",
-                            description: "PF ou PJ",
+                            property: 'tipo_pessoa',
+                            type: 'string',
+                            example: 'PJ',
+                            description: 'PF ou PJ',
                         ),
                         new OA\Property(
-                            property: "documento",
-                            type: "string",
-                            example: "12345678000199",
+                            property: 'documento',
+                            type: 'string',
+                            example: '12345678000199',
                         ),
                         new OA\Property(
-                            property: "nome",
-                            type: "string",
-                            example: "Tech Solutions LTDA",
+                            property: 'nome',
+                            type: 'string',
+                            example: 'Tech Solutions LTDA',
                         ),
                         new OA\Property(
-                            property: "email",
-                            type: "string",
-                            example: "contato@techsolutions.com",
+                            property: 'email',
+                            type: 'string',
+                            example: 'contato@techsolutions.com',
                         ),
                         new OA\Property(
-                            property: "admin_name",
-                            type: "string",
-                            example: "João Silva",
+                            property: 'admin_name',
+                            type: 'string',
+                            example: 'João Silva',
                         ),
                         new OA\Property(
-                            property: "admin_email",
-                            type: "string",
-                            example: "joao@techsolutions.com",
+                            property: 'admin_email',
+                            type: 'string',
+                            example: 'joao@techsolutions.com',
                         ),
                         new OA\Property(
-                            property: "admin_password",
-                            type: "string",
-                            example: "SenhaForte123!",
+                            property: 'admin_password',
+                            type: 'string',
+                            example: 'SenhaForte123!',
                         ),
                     ],
                 ),
@@ -79,11 +79,11 @@ class TenantController extends Controller
             responses: [
                 new OA\Response(
                     response: 201,
-                    description: "Tenant e Usuário criados com sucesso.",
+                    description: 'Tenant e Usuário criados com sucesso.',
                 ),
                 new OA\Response(
                     response: 422,
-                    description: "Erro de validação (Ex: Documento ou E-mail já existem).",
+                    description: 'Erro de validação (Ex: Documento ou E-mail já existem).',
                 ),
             ],
         ),
@@ -95,7 +95,7 @@ class TenantController extends Controller
         $resultado = $this->tenantService->criarNovoTenant($dadosLimpos);
 
         return $this->successResponse(
-            "Bem-vindo ao SolaBridge! Conta e usuário administrador criados com sucesso.",
+            'Bem-vindo ao SolaBridge! Conta e usuário administrador criados com sucesso.',
             $resultado,
             201,
         );

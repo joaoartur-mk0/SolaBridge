@@ -22,32 +22,32 @@ class SupplierController extends Controller
 
     #[
         OA\Get(
-            path: "/suppliers",
-            summary: "Lista (paginada) os fornecedores do tenant, com busca e filtro de status",
-            tags: ["Suppliers"],
-            security: [["bearerAuth" => []]],
+            path: '/suppliers',
+            summary: 'Lista (paginada) os fornecedores do tenant, com busca e filtro de status',
+            tags: ['Suppliers'],
+            security: [['bearerAuth' => []]],
             parameters: [
                 new OA\Parameter(
-                    name: "search",
-                    in: "query",
+                    name: 'search',
+                    in: 'query',
                     required: false,
-                    description: "Busca por nome ou documento",
-                    schema: new OA\Schema(type: "string"),
+                    description: 'Busca por nome ou documento',
+                    schema: new OA\Schema(type: 'string'),
                 ),
                 new OA\Parameter(
-                    name: "status",
-                    in: "query",
+                    name: 'status',
+                    in: 'query',
                     required: false,
                     schema: new OA\Schema(
-                        type: "string",
-                        enum: ["active", "inactive"],
+                        type: 'string',
+                        enum: ['active', 'inactive'],
                     ),
                 ),
             ],
             responses: [
                 new OA\Response(
                     response: 200,
-                    description: "Lista paginada de fornecedores.",
+                    description: 'Lista paginada de fornecedores.',
                 ),
             ],
         ),
@@ -55,40 +55,41 @@ class SupplierController extends Controller
     public function index(Request $request): JsonResponse
     {
         $suppliers = $this->supplierService->listarSuppliers(
-            $request->query("search"),
-            $request->query("status"),
+            $request->query('search'),
+            $request->query('status'),
         );
+
         return $this->successResponse(
-            "Fornecedores listados com sucesso!",
+            'Fornecedores listados com sucesso!',
             $suppliers,
         );
     }
 
     #[
         OA\Post(
-            path: "/suppliers",
-            summary: "Cadastra um novo fornecedor para o tenant",
-            tags: ["Suppliers"],
-            security: [["bearerAuth" => []]],
+            path: '/suppliers',
+            summary: 'Cadastra um novo fornecedor para o tenant',
+            tags: ['Suppliers'],
+            security: [['bearerAuth' => []]],
             requestBody: new OA\RequestBody(
                 required: true,
                 content: new OA\JsonContent(
-                    required: ["tipo_pessoa", "documento", "nome"],
+                    required: ['tipo_pessoa', 'documento', 'nome'],
                     properties: [
                         new OA\Property(
-                            property: "tipo_pessoa",
-                            type: "string",
-                            example: "PJ",
+                            property: 'tipo_pessoa',
+                            type: 'string',
+                            example: 'PJ',
                         ),
                         new OA\Property(
-                            property: "documento",
-                            type: "string",
-                            example: "98765432000155",
+                            property: 'documento',
+                            type: 'string',
+                            example: '98765432000155',
                         ),
                         new OA\Property(
-                            property: "nome",
-                            type: "string",
-                            example: "Fornecedor Exemplo LTDA",
+                            property: 'nome',
+                            type: 'string',
+                            example: 'Fornecedor Exemplo LTDA',
                         ),
                     ],
                 ),
@@ -96,11 +97,11 @@ class SupplierController extends Controller
             responses: [
                 new OA\Response(
                     response: 201,
-                    description: "Fornecedor criado.",
+                    description: 'Fornecedor criado.',
                 ),
                 new OA\Response(
                     response: 422,
-                    description: "Erro de validação.",
+                    description: 'Erro de validação.',
                 ),
             ],
         ),
@@ -113,8 +114,9 @@ class SupplierController extends Controller
             $dadosLimpos,
             $tenant_id,
         );
+
         return $this->successResponse(
-            "Fornecedor registrado com sucesso!",
+            'Fornecedor registrado com sucesso!',
             $supplier,
             201,
         );
@@ -122,26 +124,26 @@ class SupplierController extends Controller
 
     #[
         OA\Patch(
-            path: "/suppliers/{id}/status",
-            summary: "Ativa ou inativa um fornecedor (não é removido por vínculo financeiro)",
-            tags: ["Suppliers"],
-            security: [["bearerAuth" => []]],
+            path: '/suppliers/{id}/status',
+            summary: 'Ativa ou inativa um fornecedor (não é removido por vínculo financeiro)',
+            tags: ['Suppliers'],
+            security: [['bearerAuth' => []]],
             parameters: [
                 new OA\Parameter(
-                    name: "id",
-                    in: "path",
+                    name: 'id',
+                    in: 'path',
                     required: true,
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OA\Schema(type: 'integer'),
                 ),
             ],
             requestBody: new OA\RequestBody(
                 required: true,
                 content: new OA\JsonContent(
-                    required: ["active"],
+                    required: ['active'],
                     properties: [
                         new OA\Property(
-                            property: "active",
-                            type: "boolean",
+                            property: 'active',
+                            type: 'boolean',
                             example: false,
                         ),
                     ],
@@ -150,7 +152,7 @@ class SupplierController extends Controller
             responses: [
                 new OA\Response(
                     response: 200,
-                    description: "Status atualizado.",
+                    description: 'Status atualizado.',
                 ),
             ],
         ),
@@ -158,14 +160,15 @@ class SupplierController extends Controller
     public function updateStatus(Request $request, $id): JsonResponse
     {
         $dados = $request->validate([
-            "active" => "required|boolean",
+            'active' => 'required|boolean',
         ]);
         $supplier = $this->supplierService->alterarStatus(
             $id,
-            $dados["active"],
+            $dados['active'],
         );
+
         return $this->successResponse(
-            "Status do fornecedor atualizado com sucesso!",
+            'Status do fornecedor atualizado com sucesso!',
             $supplier,
         );
     }

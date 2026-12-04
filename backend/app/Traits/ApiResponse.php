@@ -13,9 +13,9 @@ trait ApiResponse
     ): JsonResponse {
         return response()->json(
             [
-                "success" => true,
-                "message" => $message,
-                "data" => $data,
+                'success' => true,
+                'message' => $message,
+                'data' => $data,
             ],
             $code,
         );
@@ -28,9 +28,9 @@ trait ApiResponse
     ): JsonResponse {
         return response()->json(
             [
-                "success" => false,
-                "message" => $message,
-                "errors" => $errors,
+                'success' => false,
+                'message' => $message,
+                'errors' => $errors,
             ],
             $code,
         );

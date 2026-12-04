@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Concerns;
 
-use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 trait ValidaDoTenant
 {
@@ -15,8 +15,8 @@ trait ValidaDoTenant
      */
     protected function existeNoTenant(string $tabela): Exists
     {
-        return Rule::exists($tabela, "id")->where(
-            "tenant_id",
+        return Rule::exists($tabela, 'id')->where(
+            'tenant_id',
             $this->user()->tenant_id,
         );
     }

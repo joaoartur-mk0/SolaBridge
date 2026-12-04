@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { Account } from "../../types/account";
 import type { EntryNature } from "../../types/common";
@@ -58,43 +58,51 @@ export function JournalEntriesPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
-  const fetchAccounts = useCallback(async () => {
-    setIsLoadingAccounts(true);
-    setAccountsError("");
-
-    try {
-      const data = await listAccounts();
-      setAccounts(data);
-      setLines([emptyLine(data, "D"), emptyLine(data, "C")]);
-    } catch (error) {
-      setAccountsError(
-        error instanceof ApiError ? error.message : "Não foi possível carregar o plano de contas."
-      );
-    } finally {
-      setIsLoadingAccounts(false);
-    }
-  }, []);
-
-  const fetchEntries = useCallback(async () => {
-    setIsLoadingEntries(true);
-    setEntriesError("");
-
-    try {
-      const data = await listJournalEntries();
-      setEntries(data);
-    } catch (error) {
-      setEntriesError(
-        error instanceof ApiError ? error.message : "Não foi possível carregar os lançamentos."
-      );
-    } finally {
-      setIsLoadingEntries(false);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchAccounts();
-    fetchEntries();
-  }, [fetchAccounts, fetchEntries]);
+    let cancelled = false;
+
+    async function loadAccounts() {
+      try {
+        const data = await listAccounts();
+        if (cancelled) return;
+        setAccounts(data);
+        setLines([emptyLine(data, "D"), emptyLine(data, "C")]);
+      } catch (error) {
+        if (cancelled) return;
+        setAccountsError(
+          error instanceof ApiError ? error.message : "Não foi possível carregar o plano de contas."
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoadingAccounts(false);
+        }
+      }
+    }
+
+    async function loadEntries() {
+      try {
+        const data = await listJournalEntries();
+        if (cancelled) return;
+        setEntries(data);
+      } catch (error) {
+        if (cancelled) return;
+        setEntriesError(
+          error instanceof ApiError ? error.message : "Não foi possível carregar os lançamentos."
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoadingEntries(false);
+        }
+      }
+    }
+
+    void loadAccounts();
+    void loadEntries();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function getAccountName(accountId: string) {
     return accounts.find((account) => account.id === accountId)?.nome ?? accountId;

@@ -2,19 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class ContaBancaria extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        "user_id",
-        "pluggy_item_id",
-        "nome_instituicao",
-        "mascara_conta",
-        "status_sincronizacao",
+        'user_id',
+        'pluggy_item_id',
+        'nome_instituicao',
+        'mascara_conta',
+        'status_sincronizacao',
     ];
 
     public function user()

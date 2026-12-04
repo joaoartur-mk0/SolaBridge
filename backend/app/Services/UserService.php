@@ -9,10 +9,11 @@ class UserService
 {
     public function registrarUsuario(array $dados, int $tenant_id)
     {
-        $dados["password"] = Hash::make($dados["password"]);
-        $dados["tenant_id"] = $tenant_id;
+        $dados['password'] = Hash::make($dados['password']);
+        $dados['tenant_id'] = $tenant_id;
         $user = User::create($dados);
-        $user->makeHidden("password");
+        $user->makeHidden('password');
+
         return $user;
     }
 }
