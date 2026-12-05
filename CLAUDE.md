@@ -5,10 +5,11 @@ ERP web multi-tenant de gestão contábil e financeira para MEIs, profissionais 
 Documentos de referência (fonte da verdade em caso de divergência):
 - `docs/SolaBridge_Software_Engineering_Documentation.md` — visão arquitetural, requisitos do motor contábil, isolamento multi-tenant e fluxo de QA
 - `docs/DEPLOY.md` — configuração de ambiente com `.env` único na raiz e deploy local/produção
+- `docs/VERSIONING.md` — política SemVer, corte de tags e GitHub Releases rumo à `1.0.0`
 - `docs/MODULO_ESTOQUE.md` — especificação, convenções da API e plano do módulo de estoque (backend e frontend)
 - `docs/Modelagem.pdf` e `docs/ModeloBancoGuaraniFianças.sql` — modelagem relacional de referência
 - `backend/routes/api.php` (e Swagger gerado via `php artisan l5-swagger:generate`) — contratos de API `/api/v1` e autenticação Sanctum
-- `VERSION` e `CHANGELOG.md` — versão atual (`0.1.0`) e histórico de mudanças
+- `VERSION` e `CHANGELOG.md` — versão atual (`0.2.0`) e histórico de mudanças
 
 Se este arquivo e os documentos divergirem, pare e pergunte qual vale.
 

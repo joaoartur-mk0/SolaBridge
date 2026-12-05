@@ -13,6 +13,14 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    name: Versão e Changelog
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verificar consistência de versão
+        run: ./scripts/check-version.sh
+
   backend-test:
     name: Backend (Postgres 16)
     runs-on: ubuntu-latest

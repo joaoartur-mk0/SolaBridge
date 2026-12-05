@@ -7,12 +7,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não publicado]
 
+## [0.2.0] - 2026-12-05
+
 ### Adicionado
 
 - Selo "SolaSoftware · Soli Deo Gloria" no menu lateral e na tela de login.
 - Ícone para a tela inicial do celular (apple-touch-icon).
 - Arquivo `.env.example` único na raiz do projeto e guia de ambiente/deploy em `docs/DEPLOY.md`.
 - Esteira de CI no GitHub Actions (`.github/workflows/ci.yml`) com testes em PostgreSQL 16, validação de frontend, Laravel Pint, SAST com OpenGrep, auditoria de dependências e build das imagens Docker.
+- Governança de versionamento SemVer (`scripts/check-version.sh`, `scripts/bump-version.sh`, `scripts/extract-changelog.sh`, `docs/VERSIONING.md`), verificação de versão na CI e workflow de Draft Release por tag (`.github/workflows/release.yml`).
 
 ### Modificado
 
@@ -44,5 +47,6 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Conciliação bancária por Open Finance (Pluggy) e dashboard financeiro.
 - Assistente de emissão de NFS-e no frontend (a transmissão ainda depende da API nacional) e contas a pagar e a receber no backend.
 
-[Não publicado]: https://github.com/joaoartur-mk0/SolaBridge/compare/v0.1.0...HEAD
+[Não publicado]: https://github.com/joaoartur-mk0/SolaBridge/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/joaoartur-mk0/SolaBridge/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/joaoartur-mk0/SolaBridge/releases/tag/v0.1.0

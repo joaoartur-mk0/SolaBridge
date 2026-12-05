@@ -1,0 +1,48 @@
+name: Release - SolaBridge
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Criar Draft Release no GitHub
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Validar consistência da tag e versão
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: ./scripts/check-version.sh --tag "$TAG_NAME"
+
+      - name: Extrair notas da versão do CHANGELOG.md
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: ./scripts/extract-changelog.sh "${TAG_NAME#v}" > /tmp/release-notes.md
+
+      - name: Criar Draft Release no GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG_NAME#v}"
+          MAJOR="${VERSION%%.*}"
+          FLAGS=(--draft --title "SolaBridge ${TAG_NAME}" --notes-file /tmp/release-notes.md)
+
+          if [[ "$MAJOR" -lt 1 || "$VERSION" == *-* ]]; then
+            FLAGS+=(--prerelease)
+          fi
+
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release ${TAG_NAME} já existe; nenhuma ação executada."
+            exit 0
+          fi
+
+          gh release create "$TAG_NAME" "${FLAGS[@]}"
