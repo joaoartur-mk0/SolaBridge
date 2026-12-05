@@ -20,22 +20,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        if (User::where("email", "admin@admin.com")->exists()) {
+        if (User::where('email', 'admin@admin.com')->exists()) {
             return;
         }
 
         // Reaproveita o fluxo oficial de onboarding: cria o tenant, o usuário
         // admin e o plano de contas padrão dentro da mesma transação.
         app(TenantService::class)->criarNovoTenant([
-            "tipo_pessoa" => "PJ",
-            "documento" => "00000000000191",
-            "nome" => "Empresa Teste",
-            "email" => "contato@empresateste.com",
-            "contato" => "11999999999",
-            "regime_tributacao" => "SIMPLES_NACIONAL",
-            "admin_name" => "Administrador Teste",
-            "admin_email" => "admin@admin.com",
-            "admin_password" => "12345678",
+            'tipo_pessoa' => 'PJ',
+            'documento' => '00000000000191',
+            'nome' => 'Empresa Teste',
+            'email' => 'contato@empresateste.com',
+            'contato' => '11999999999',
+            'regime_tributacao' => 'SIMPLES_NACIONAL',
+            'admin_name' => 'Administrador Teste',
+            'admin_email' => 'admin@admin.com',
+            'admin_password' => '12345678',
         ]);
     }
 }

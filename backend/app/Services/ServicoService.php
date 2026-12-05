@@ -9,10 +9,12 @@ class ServicoService
 {
     public function registrarServico(array $dados, int $tenant_id)
     {
-        $dados["tenant_id"] = $tenant_id;
+        $dados['tenant_id'] = $tenant_id;
+
         return DB::transaction(function () use ($dados) {
             $servico = Servico::create($dados);
-            return ["servico" => $servico];
+
+            return ['servico' => $servico];
         });
     }
 
@@ -24,21 +26,22 @@ class ServicoService
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where("nome", "ilike", "%" . $search . "%")->orWhere(
-                    "codigo",
-                    "ilike",
-                    "%" . $search . "%",
+                $q->where('nome', 'ilike', '%'.$search.'%')->orWhere(
+                    'codigo',
+                    'ilike',
+                    '%'.$search.'%',
                 );
             });
         }
 
-        return $query->orderBy("nome")->paginate(15);
+        return $query->orderBy('nome')->paginate(15);
     }
 
     public function atualizarServico(int $id, array $dados)
     {
         $servico = Servico::findOrFail($id);
         $servico->update($dados);
+
         return $servico;
     }
 
@@ -47,6 +50,7 @@ class ServicoService
         // Exclusão lógica (soft delete): preenche deleted_at, não apaga a linha.
         $servico = Servico::findOrFail($id);
         $servico->delete();
+
         return true;
     }
 }

@@ -2,48 +2,50 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Scopes\TenantScope;
+use Illuminate\Database\Eloquent\Model;
 
 class Customer extends Model
 {
-    protected $table = "customers";
+    protected $table = 'customers';
+
     protected $fillable = [
-        "tenant_id",
-        "tipo_pessoa",
-        "documento",
-        "nome",
-        "email",
-        "telefone",
-        "inscricao_estadual",
-        "inscricao_municipal",
-        "nif",
-        "codigo_pais",
-        "codigo_ibge",
-        "active",
+        'tenant_id',
+        'tipo_pessoa',
+        'documento',
+        'nome',
+        'email',
+        'telefone',
+        'inscricao_estadual',
+        'inscricao_municipal',
+        'nif',
+        'codigo_pais',
+        'codigo_ibge',
+        'active',
     ];
 
     protected function casts(): array
     {
         return [
-            "active" => "boolean",
+            'active' => 'boolean',
         ];
     }
 
     protected static function booted()
     {
-        static::addGlobalScope(new TenantScope());
+        static::addGlobalScope(new TenantScope);
     }
 
     public function tenant()
     {
-        return $this->belongsTo(Tenant::class, "tenant_id");
+        return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
     public function titulos()
     {
         return $this->hasMany(TituloFinanceiro::class);
     }
+
     public function lancamentos()
     {
         return $this->hasMany(Lancamento::class);

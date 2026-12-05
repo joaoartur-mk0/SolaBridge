@@ -1,0 +1,98 @@
+# ==============================================================================
+# Ambiente de DESENVOLVIMENTO LOCAL — lê automaticamente o `.env` na raiz.
+# Uso:
+#   cp .env.example .env
+#   docker compose up --build
+#
+# Frontend: http://localhost:${FRONTEND_PORT:-5173}
+# API:      http://localhost:${BACKEND_PORT:-8000}/api/v1
+# ==============================================================================
+
+networks:
+  internal_network:
+    driver: bridge
+
+volumes:
+  db_data:
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-solabridge}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-solabridge}
+      POSTGRES_DB: ${DB_DATABASE:-solabridge}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-solabridge} -d ${DB_DATABASE:-solabridge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal_network
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:${BACKEND_PORT:-8000}/api/v1}
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    networks:
+      - internal_network
+
+  backend-web:
+    image: nginx:alpine
+    volumes:
+      - ./backend:/var/www
+      - ./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${BACKEND_PORT:-8000}:80"
+    depends_on:
+      - backend-app
+    networks:
+      - internal_network
+
+  backend-app:
+    build:
+      context: ./backend
+      dockerfile: ../infra/Dockerfile.backend.local
+    environment:
+      APP_NAME: ${APP_NAME:-SolaBridge}
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      # Chave fixa exclusiva para desenvolvimento local caso APP_KEY esteja vazia no .env.
+      # Em produção o docker-compose.prod.yml exige APP_KEY real.
+      APP_KEY: ${APP_KEY:-base64:U29sYUJyaWRnZUxvY2FsRGV2S2V5T25seTMyQnl0ZXM=}
+      APP_URL: ${APP_URL:-http://localhost:${BACKEND_PORT:-8000}}
+      APP_LOCALE: ${APP_LOCALE:-pt_BR}
+      APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE:-pt_BR}
+      LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+      TELESCOPE_ENABLED: ${TELESCOPE_ENABLED:-false}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-solabridge}
+      DB_USERNAME: ${DB_USERNAME:-solabridge}
+      DB_PASSWORD: ${DB_PASSWORD:-solabridge}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:${FRONTEND_PORT:-5173}}
+      PLUGGY_CLIENT_ID: ${PLUGGY_CLIENT_ID:-}
+      PLUGGY_CLIENT_SECRET: ${PLUGGY_CLIENT_SECRET:-}
+    command: >
+      sh -c "composer install --no-interaction &&
+      (php artisan config:clear || true) &&
+      php artisan migrate --force &&
+      php artisan db:seed --force &&
+      php-fpm"
+    volumes:
+      - ./backend:/var/www
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal_network

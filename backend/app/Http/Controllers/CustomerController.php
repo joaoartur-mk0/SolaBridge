@@ -22,32 +22,32 @@ class CustomerController extends Controller
 
     #[
         OA\Get(
-            path: "/customers",
-            summary: "Lista (paginada) os clientes do tenant, com busca e filtro de status",
-            tags: ["Customers"],
-            security: [["bearerAuth" => []]],
+            path: '/customers',
+            summary: 'Lista (paginada) os clientes do tenant, com busca e filtro de status',
+            tags: ['Customers'],
+            security: [['bearerAuth' => []]],
             parameters: [
                 new OA\Parameter(
-                    name: "search",
-                    in: "query",
+                    name: 'search',
+                    in: 'query',
                     required: false,
-                    description: "Busca por nome ou documento",
-                    schema: new OA\Schema(type: "string"),
+                    description: 'Busca por nome ou documento',
+                    schema: new OA\Schema(type: 'string'),
                 ),
                 new OA\Parameter(
-                    name: "status",
-                    in: "query",
+                    name: 'status',
+                    in: 'query',
                     required: false,
                     schema: new OA\Schema(
-                        type: "string",
-                        enum: ["active", "inactive"],
+                        type: 'string',
+                        enum: ['active', 'inactive'],
                     ),
                 ),
             ],
             responses: [
                 new OA\Response(
                     response: 200,
-                    description: "Lista paginada de clientes.",
+                    description: 'Lista paginada de clientes.',
                 ),
             ],
         ),
@@ -55,54 +55,55 @@ class CustomerController extends Controller
     public function index(Request $request): JsonResponse
     {
         $customers = $this->customerService->listarCustomers(
-            $request->query("search"),
-            $request->query("status"),
+            $request->query('search'),
+            $request->query('status'),
         );
+
         return $this->successResponse(
-            "Clientes listados com sucesso!",
+            'Clientes listados com sucesso!',
             $customers,
         );
     }
 
     #[
         OA\Post(
-            path: "/customers",
-            summary: "Cadastra um novo cliente (tomador) para o tenant",
-            tags: ["Customers"],
-            security: [["bearerAuth" => []]],
+            path: '/customers',
+            summary: 'Cadastra um novo cliente (tomador) para o tenant',
+            tags: ['Customers'],
+            security: [['bearerAuth' => []]],
             requestBody: new OA\RequestBody(
                 required: true,
                 content: new OA\JsonContent(
-                    required: ["tipo_pessoa", "documento", "nome"],
+                    required: ['tipo_pessoa', 'documento', 'nome'],
                     properties: [
                         new OA\Property(
-                            property: "tipo_pessoa",
-                            type: "string",
-                            example: "PJ",
+                            property: 'tipo_pessoa',
+                            type: 'string',
+                            example: 'PJ',
                         ),
                         new OA\Property(
-                            property: "documento",
-                            type: "string",
-                            example: "12345678000199",
+                            property: 'documento',
+                            type: 'string',
+                            example: '12345678000199',
                         ),
                         new OA\Property(
-                            property: "nome",
-                            type: "string",
-                            example: "Cliente Exemplo LTDA",
+                            property: 'nome',
+                            type: 'string',
+                            example: 'Cliente Exemplo LTDA',
                         ),
                         new OA\Property(
-                            property: "codigo_ibge",
-                            type: "string",
-                            example: "3550308",
+                            property: 'codigo_ibge',
+                            type: 'string',
+                            example: '3550308',
                         ),
                     ],
                 ),
             ),
             responses: [
-                new OA\Response(response: 201, description: "Cliente criado."),
+                new OA\Response(response: 201, description: 'Cliente criado.'),
                 new OA\Response(
                     response: 422,
-                    description: "Erro de validação.",
+                    description: 'Erro de validação.',
                 ),
             ],
         ),
@@ -115,8 +116,9 @@ class CustomerController extends Controller
             $dadosLimpos,
             $tenant_id,
         );
+
         return $this->successResponse(
-            "Cliente registrado com sucesso!",
+            'Cliente registrado com sucesso!',
             $customer,
             201,
         );
@@ -124,26 +126,26 @@ class CustomerController extends Controller
 
     #[
         OA\Patch(
-            path: "/customers/{id}/status",
-            summary: "Ativa ou inativa um cliente (não é removido por vínculo financeiro)",
-            tags: ["Customers"],
-            security: [["bearerAuth" => []]],
+            path: '/customers/{id}/status',
+            summary: 'Ativa ou inativa um cliente (não é removido por vínculo financeiro)',
+            tags: ['Customers'],
+            security: [['bearerAuth' => []]],
             parameters: [
                 new OA\Parameter(
-                    name: "id",
-                    in: "path",
+                    name: 'id',
+                    in: 'path',
                     required: true,
-                    schema: new OA\Schema(type: "integer"),
+                    schema: new OA\Schema(type: 'integer'),
                 ),
             ],
             requestBody: new OA\RequestBody(
                 required: true,
                 content: new OA\JsonContent(
-                    required: ["active"],
+                    required: ['active'],
                     properties: [
                         new OA\Property(
-                            property: "active",
-                            type: "boolean",
+                            property: 'active',
+                            type: 'boolean',
                             example: false,
                         ),
                     ],
@@ -152,7 +154,7 @@ class CustomerController extends Controller
             responses: [
                 new OA\Response(
                     response: 200,
-                    description: "Status atualizado.",
+                    description: 'Status atualizado.',
                 ),
             ],
         ),
@@ -160,14 +162,15 @@ class CustomerController extends Controller
     public function updateStatus(Request $request, $id): JsonResponse
     {
         $dados = $request->validate([
-            "active" => "required|boolean",
+            'active' => 'required|boolean',
         ]);
         $customer = $this->customerService->alterarStatus(
             $id,
-            $dados["active"],
+            $dados['active'],
         );
+
         return $this->successResponse(
-            "Status do cliente atualizado com sucesso!",
+            'Status do cliente atualizado com sucesso!',
             $customer,
         );
     }

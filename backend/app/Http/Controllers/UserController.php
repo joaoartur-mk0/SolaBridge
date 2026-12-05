@@ -21,43 +21,43 @@ class UserController extends Controller
 
     #[
         OA\Post(
-            path: "/users",
-            summary: "Cadastra um usuário no tenant autenticado",
-            tags: ["Usuários"],
-            security: [["bearerAuth" => []]],
+            path: '/users',
+            summary: 'Cadastra um usuário no tenant autenticado',
+            tags: ['Usuários'],
+            security: [['bearerAuth' => []]],
             requestBody: new OA\RequestBody(
                 required: true,
                 content: new OA\JsonContent(
-                    required: ["name", "email", "password", "role"],
+                    required: ['name', 'email', 'password', 'role'],
                     properties: [
                         new OA\Property(
-                            property: "name",
-                            type: "string",
-                            example: "Maria Contadora",
+                            property: 'name',
+                            type: 'string',
+                            example: 'Maria Contadora',
                         ),
                         new OA\Property(
-                            property: "email",
-                            type: "string",
-                            example: "maria@empresa.com",
+                            property: 'email',
+                            type: 'string',
+                            example: 'maria@empresa.com',
                         ),
                         new OA\Property(
-                            property: "password",
-                            type: "string",
-                            example: "SenhaForte123!",
+                            property: 'password',
+                            type: 'string',
+                            example: 'SenhaForte123!',
                         ),
                         new OA\Property(
-                            property: "role",
-                            type: "string",
-                            example: "contador",
+                            property: 'role',
+                            type: 'string',
+                            example: 'contador',
                         ),
                     ],
                 ),
             ),
             responses: [
-                new OA\Response(response: 201, description: "Usuário criado."),
+                new OA\Response(response: 201, description: 'Usuário criado.'),
                 new OA\Response(
                     response: 422,
-                    description: "Erro de validação.",
+                    description: 'Erro de validação.',
                 ),
             ],
         ),
@@ -70,7 +70,7 @@ class UserController extends Controller
         $user = $this->userService->registrarUsuario($dadosLimpos, $tenant_id);
 
         return $this->successResponse(
-            "Usuário registrado com sucesso!",
+            'Usuário registrado com sucesso!',
             $user,
             201,
         );

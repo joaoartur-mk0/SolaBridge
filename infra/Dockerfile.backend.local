@@ -1,5 +1,5 @@
 # Imagem de DESENVOLVIMENTO: o código é montado via volume pelo
-# docker-compose.local.yml e as dependências são instaladas no boot.
+# docker-compose.yml da raiz e as dependências são instaladas no boot.
 FROM php:8.4-fpm-alpine
 
 RUN apk add --no-cache \

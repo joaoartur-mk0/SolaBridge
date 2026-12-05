@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/authContext";
 import { roleLabels } from "../../types/auth";
 import { Dropdown } from "../ui/Dropdown";
 

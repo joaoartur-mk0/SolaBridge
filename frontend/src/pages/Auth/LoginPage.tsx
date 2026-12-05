@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Loader2, ReceiptText, ShieldCheck, Wallet } from "lucide-react";
 
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/authContext";
 
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";

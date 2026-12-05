@@ -1,9 +1,10 @@
 # CLAUDE.md — SolaBridge
 
-ERP web multi-tenant de gestão contábil e financeira para MEIs, profissionais autônomos, pequenas empresas e contadores, centrado em contabilidade por partidas dobradas (plano de contas, lançamentos, Balanço Patrimonial, DRE, Razão e Liquidez Corrente), cadastros comerciais, compras/vendas com movimentação de estoque, conciliação Open Finance (Pluggy) e assistente de NFS-e. A stack principal combina **PHP 8.3+/8.4 + Laravel 13** (Sanctum, L5-Swagger, PostgreSQL 16) em `backend/` e **React 19 + TypeScript + Vite 8 + Tailwind CSS 4** em `frontend/`. Em desenvolvimento roda via Docker Compose (`infra/docker-compose.local.yml`, frontend em `:5173` e API em `:8000`) e em produção em VPS via `infra/docker-compose.prod.yml` atrás de Traefik em `https://bridge.solasoftware.com.br` (`/` -> SPA, `/api` -> Laravel/PHP-FPM).
+ERP web multi-tenant de gestão contábil e financeira para MEIs, profissionais autônomos, pequenas empresas e contadores, centrado em contabilidade por partidas dobradas (plano de contas, lançamentos, Balanço Patrimonial, DRE, Razão e Liquidez Corrente), cadastros comerciais, compras/vendas com movimentação de estoque, conciliação Open Finance (Pluggy) e assistente de NFS-e. A stack principal combina **PHP 8.4 + Laravel 13** (Sanctum, L5-Swagger, PostgreSQL 16) em `backend/` e **React 19 + TypeScript + Vite 8 + Tailwind CSS 4** em `frontend/`. Em desenvolvimento roda via Docker Compose (`docker-compose.yml` na raiz, frontend em `:5173` e API em `:8000`) e em produção em VPS via `docker-compose.prod.yml` na raiz atrás de Traefik em `https://bridge.solasoftware.com.br` (`/` -> SPA, `/api` -> Laravel/PHP-FPM), ambos lendo um único `.env` na raiz.
 
 Documentos de referência (fonte da verdade em caso de divergência):
 - `docs/SolaBridge_Software_Engineering_Documentation.md` — visão arquitetural, requisitos do motor contábil, isolamento multi-tenant e fluxo de QA
+- `docs/DEPLOY.md` — configuração de ambiente com `.env` único na raiz e deploy local/produção
 - `docs/MODULO_ESTOQUE.md` — especificação, convenções da API e plano do módulo de estoque (backend e frontend)
 - `docs/Modelagem.pdf` e `docs/ModeloBancoGuaraniFianças.sql` — modelagem relacional de referência
 - `backend/routes/api.php` (e Swagger gerado via `php artisan l5-swagger:generate`) — contratos de API `/api/v1` e autenticação Sanctum
@@ -48,7 +49,7 @@ Se durante a execução o plano precisar mudar de forma relevante, pare e peça 
 ### Etapa 4 — Revisão com `/code-review`
 
 Ao concluir a feature:
-- Rode `/code-review` sobre a mudança. Reserve `/code-review high` para mudanças que toquem autenticação Sanctum, autorização (`Gate::define('admin')` e rate limiting), isolamento multi-tenant (`TenantScope` e `ValidaDoTenant`), motor contábil (partidas dobradas, DRE, Balanço, estornos), migrations críticas ou configurações de produção (`infra/`).
+- Rode `/code-review` sobre a mudança. Reserve `/code-review high` para mudanças que toquem autenticação Sanctum, autorização (`Gate::define('admin')` e rate limiting), isolamento multi-tenant (`TenantScope` e `ValidaDoTenant`), motor contábil (partidas dobradas, DRE, Balanço, estornos), migrations críticas ou configurações de produção (`docker-compose.prod.yml`, `infra/`).
 - Corrija todos os problemas de correção e segurança apontados. Se discordar de algum, explique o motivo e peça decisão.
 - Rode a verificação local novamente. Só rode uma segunda revisão se a correção alterar lógica sensível; caso contrário, siga para o commit.
 - Sugestões de estilo ou simplificação: aplique as claramente melhores e liste as ignoradas no resumo com o motivo.
@@ -85,7 +86,7 @@ Ao concluir a feature:
 - **R1 — Isolamento estrito multi-tenant:** todo dado de negócio pertence a um `tenant_id`, obtido exclusivamente de `auth()->user()->tenant_id` (nunca aceito do payload da requisição). Models devem aplicar `App\Models\Scopes\TenantScope` e toda validação de existência em `FormRequest` deve usar `$this->existeNoTenant('tabela')` (`App\Http\Requests\Concerns\ValidaDoTenant`), nunca `exists:tabela,id` puro.
 - **R2 — Integridade contábil (Partidas Dobradas e Equação Fundamental):** todo lançamento exige no mínimo 2 partidas (`D` e `C`) em `DB::transaction`, com `Σ Débitos = Σ Créditos` (validado em `StoreLancamentoRequest`), mantendo **Ativo = Passivo + PL** permanentemente. Cancelamentos de compras/vendas geram lançamentos e movimentações de estorno; relatórios (DRE, Balanço, Liquidez) operam sempre sobre saldos líquidos.
 - **R3 — Autenticação, autorização e contrato HTTP da API:** rotas privadas ficam sob `/api/v1` com `auth:sanctum` (Bearer token, sem CSRF); operações sensíveis (criar usuários, apagar compras/vendas) exigem `can:admin` (`admin`/`superadmin`); endpoints públicos de login e cadastro de tenant mantêm rate limiting (`throttle:login`, `throttle:cadastro-tenant`). Respostas usam `App\Traits\ApiResponse` (`{ success, message, data/errors }`) e preservam o status HTTP correto (`401`, `403`, `404`, `409`, `422`, `429`), sem converter erros esperados em `500`.
-- **R4 — Proteção de segredos e produção:** nunca expor segredos, credenciais de banco, tokens Sanctum/Pluggy ou `.env*` em logs, respostas, banco ou Git. Em produção (`infra/docker-compose.prod.yml`), manter `APP_DEBUG=false`, `TELESCOPE_ENABLED=false` e o banco restrito à rede interna.
+- **R4 — Proteção de segredos e produção:** nunca expor segredos, credenciais de banco, tokens Sanctum/Pluggy ou `.env*` em logs, respostas, banco ou Git. Em produção (`docker-compose.prod.yml`), manter `APP_DEBUG=false`, `TELESCOPE_ENABLED=false` e o banco restrito à rede interna.
 - **R5 — Migrations e contratos estáveis:** nunca editar uma migration já aplicada em `backend/database/migrations/`; preservar o contrato `snake_case` da API desembrulhado por `frontend/src/services/apiClient.ts` e mapeado para `camelCase` nos `frontend/src/services/*Service.ts`.
 
 Se uma tarefa parecer exigir quebrar qualquer regra acima, pare e pergunte.
@@ -93,8 +94,8 @@ Se uma tarefa parecer exigir quebrar qualquer regra acima, pare e pergunte.
 ## 3. Ambiente e segurança
 
 - Desenvolvimento nunca acessa ambientes ou credenciais de produção (`bridge.solasoftware.com.br` / VPS).
-- Não leia, imprima, copie nem indexe: `.env*` (`backend/.env*`, `frontend/.env*`, `infra/.env*`), `secrets*`, chaves privadas, dumps de banco, arquivos de credenciais nem documentos internos em `business/` e `inpi/`.
-- Não execute comandos de deploy (`infra/docker-compose.prod.yml`) ou rollback sem pedido explícito.
+- Não leia, imprima, copie nem indexe: `.env*` (`.env`, `backend/.env*`, `frontend/.env*`, `infra/.env*`), `secrets*`, chaves privadas, dumps de banco, arquivos de credenciais nem documentos internos em `business/` e `inpi/`.
+- Não execute comandos de deploy (`docker-compose.prod.yml`) ou rollback sem pedido explícito.
 - Não instale dependências novas (`composer require` / `npm install <pacote>`) sem aprovação prévia no plano.
 - Fixtures e dados de teste devem ser sempre anonimizados (usar `Tests\Concerns\CriaTenants` no backend e dados fictícios em `frontend/src/mocks/`).
 
@@ -108,7 +109,7 @@ Se uma tarefa parecer exigir quebrar qualquer regra acima, pare e pergunte.
 | `cd backend && ./vendor/bin/pint` | formatação automática de código PHP (Laravel Pint) |
 | `cd backend && php artisan l5-swagger:generate` | regenera a documentação OpenAPI/Swagger a partir dos atributos `#[OA\...]` |
 | `cd frontend && npm run dev` | inicia servidor de desenvolvimento Vite (porta `5173`) |
-| `docker compose -f infra/docker-compose.local.yml up --build` | sobe ambiente local completo (PostgreSQL 16, backend `:8000`, frontend `:5173`) |
+| `docker compose up --build` | sobe ambiente local completo (PostgreSQL 16, backend `:8000`, frontend `:5173`) lendo o `.env` da raiz |
 
 ## 5. Onde fica cada coisa
 
@@ -124,8 +125,9 @@ Se uma tarefa parecer exigir quebrar qualquer regra acima, pare e pergunte.
 - `frontend/src/services/` — cliente HTTP (`apiClient.ts`) e serviços por módulo (`snake_case` -> `camelCase`)
 - `frontend/src/components/`, `frontend/src/contexts/`, `frontend/src/types/`, `frontend/src/utils/` — componentes UI/layout, `AuthContext`, tipagens TypeScript e utilitários (DANFSE, razão)
 - `frontend/src/mocks/` — dados simulados para fluxos ainda sem integração completa no backend (ex.: preview/assistente de NFS-e)
-- `infra/` — `docker-compose.local.yml`, `docker-compose.prod.yml`, Dockerfiles (local/prod) e configs Nginx
-- `docs/` — documentação de engenharia (`SolaBridge_Software_Engineering_Documentation.md`), especificação do módulo de estoque (`MODULO_ESTOQUE.md`) e modelagem de banco
+- `docker-compose.yml`, `docker-compose.prod.yml` e `.env.example` — orquestração Docker (local e produção) e template único de variáveis na raiz
+- `infra/` — Dockerfiles (local/prod) e configs Nginx
+- `docs/` — documentação de engenharia (`SolaBridge_Software_Engineering_Documentation.md`), guia de deploy (`DEPLOY.md`), especificação do módulo de estoque (`MODULO_ESTOQUE.md`) e modelagem de banco
 
 ## 6. Convenções de código e testes
 

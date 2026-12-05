@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -16,13 +14,9 @@ import {
   setUnauthorizedHandler,
 } from "../services/apiClient";
 import type { AuthUser, LoginCredentials, UserRole } from "../types/auth";
+import { AuthContext, type LoginResult } from "./authContext";
 
 const USER_STORAGE_KEY = "solabridge:auth-user";
-
-type LoginResult = {
-  success: boolean;
-  message?: string;
-};
 
 type LoginApiResponse = {
   success: boolean;
@@ -37,14 +31,6 @@ type LoginApiResponse = {
     tenant_id: number;
   };
 };
-
-type AuthContextValue = {
-  user: AuthUser | null;
-  login: (credentials: LoginCredentials) => Promise<LoginResult>;
-  logout: () => void;
-};
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 function readStoredUser(): AuthUser | null {
   const stored = window.localStorage.getItem(USER_STORAGE_KEY);
@@ -123,12 +109,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ user, login, logout }), [user, login, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth deve ser usado dentro de um AuthProvider");
-  }
-  return context;
 }

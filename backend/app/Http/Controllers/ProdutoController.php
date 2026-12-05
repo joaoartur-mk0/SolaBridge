@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\ProdutoService;
 use App\Http\Requests\StoreProdutoRequest;
+use App\Services\ProdutoService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class ProdutoController extends Controller
@@ -22,53 +21,53 @@ class ProdutoController extends Controller
 
     #[
         OA\Post(
-            path: "/produtos",
-            summary: "Cadastra um produto para o tenant",
-            tags: ["Produtos"],
-            security: [["bearerAuth" => []]],
+            path: '/produtos',
+            summary: 'Cadastra um produto para o tenant',
+            tags: ['Produtos'],
+            security: [['bearerAuth' => []]],
             requestBody: new OA\RequestBody(
                 required: true,
                 content: new OA\JsonContent(
                     required: [
-                        "descricao",
-                        "preco_venda",
-                        "custo_medio",
-                        "unidade",
+                        'descricao',
+                        'preco_venda',
+                        'custo_medio',
+                        'unidade',
                     ],
                     properties: [
                         new OA\Property(
-                            property: "descricao",
-                            type: "string",
-                            example: "Camiseta Branca P",
+                            property: 'descricao',
+                            type: 'string',
+                            example: 'Camiseta Branca P',
                         ),
                         new OA\Property(
-                            property: "preco_venda",
-                            type: "number",
+                            property: 'preco_venda',
+                            type: 'number',
                             example: 49.9,
                         ),
                         new OA\Property(
-                            property: "custo_medio",
-                            type: "number",
+                            property: 'custo_medio',
+                            type: 'number',
                             example: 20.0,
                         ),
                         new OA\Property(
-                            property: "unidade",
-                            type: "string",
-                            example: "UN",
+                            property: 'unidade',
+                            type: 'string',
+                            example: 'UN',
                         ),
                         new OA\Property(
-                            property: "codigo_sku",
-                            type: "string",
-                            example: "CAM-BR-P",
+                            property: 'codigo_sku',
+                            type: 'string',
+                            example: 'CAM-BR-P',
                         ),
                     ],
                 ),
             ),
             responses: [
-                new OA\Response(response: 201, description: "Produto criado."),
+                new OA\Response(response: 201, description: 'Produto criado.'),
                 new OA\Response(
                     response: 422,
-                    description: "Erro de validação.",
+                    description: 'Erro de validação.',
                 ),
             ],
         ),
@@ -81,8 +80,9 @@ class ProdutoController extends Controller
             $dadosLimpos,
             $tenant_id,
         );
+
         return $this->successResponse(
-            "Produto registrado com sucesso!",
+            'Produto registrado com sucesso!',
             $produto,
             201,
         );

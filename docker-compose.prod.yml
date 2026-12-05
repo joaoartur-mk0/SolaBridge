@@ -1,0 +1,134 @@
+# ==============================================================================
+# Deploy de PRODUÇÃO (VPS) — proxy reverso Traefik EXTERNO na rede pública.
+# Lê automaticamente o `.env` único na raiz do projeto. NÃO commitar segredos.
+#
+# Uso:
+#   cp .env.example .env   # preencha APP_KEY, DB_DATABASE, DB_USERNAME e DB_PASSWORD
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Domínio padrão: bridge.solasoftware.com.br (configurável via APP_DOMAIN)
+#   /       -> frontend (SPA estática servida por Nginx)
+#   /api    -> backend  (Laravel via PHP-FPM)
+# ==============================================================================
+
+networks:
+  # Rede onde o Traefik já está publicado (criada fora deste compose:
+  #   docker network create public). Só o que precisa ser exposto entra nela.
+  public:
+    name: ${TRAEFIK_PUBLIC_NETWORK:-public}
+    external: true
+  # Rede privada app <-> banco. Não é alcançável pelo Traefik nem pelo host.
+  internal:
+    driver: bridge
+
+volumes:
+  db_data:
+
+services:
+  # -------------------------------------------------------------------- Banco
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:?Defina DB_USERNAME no arquivo .env na raiz do projeto}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env na raiz do projeto}
+      POSTGRES_DB: ${DB_DATABASE:?Defina DB_DATABASE no arquivo .env na raiz do projeto}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:?Defina DB_USERNAME no arquivo .env na raiz do projeto} -d ${DB_DATABASE:?Defina DB_DATABASE no arquivo .env na raiz do projeto}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal # SOMENTE rede interna: sem portas publicadas, sem Traefik.
+
+  # -------------------------------------------------------- Backend (PHP-FPM)
+  backend-app:
+    build:
+      context: ./backend
+      dockerfile: ../infra/Dockerfile.backend.prod
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-SolaBridge}
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?Defina APP_KEY no arquivo .env na raiz do projeto}
+      APP_URL: ${APP_URL:-https://${APP_DOMAIN:-bridge.solasoftware.com.br}}
+      APP_LOCALE: ${APP_LOCALE:-pt_BR}
+      APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE:-pt_BR}
+      LOG_CHANNEL: stderr # logs vão para o docker logs, não para arquivo.
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      TELESCOPE_ENABLED: "false" # reforço: Telescope nunca ativo em produção.
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:?Defina DB_DATABASE no arquivo .env na raiz do projeto}
+      DB_USERNAME: ${DB_USERNAME:?Defina DB_USERNAME no arquivo .env na raiz do projeto}
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env na raiz do projeto}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://${APP_DOMAIN:-bridge.solasoftware.com.br}}
+      PLUGGY_CLIENT_ID: ${PLUGGY_CLIENT_ID:-}
+      PLUGGY_CLIENT_SECRET: ${PLUGGY_CLIENT_SECRET:-}
+    # No provisionamento: aplica migrations e faz cache de config (performance).
+    # route:cache NÃO é usado porque há rota em closure (api/user).
+    command: >
+      sh -c "php artisan migrate --force &&
+      php artisan config:cache &&
+      php artisan l5-swagger:generate &&
+      php-fpm"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal # PHP-FPM não é exposto: apenas o backend-web o alcança.
+
+  # ------------------------------------------------ Backend Web (Nginx -> FPM)
+  backend-web:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      - backend-app
+    volumes:
+      # Só a config (read-only). O CÓDIGO não é montado aqui: o Nginx apenas
+      # repassa para o PHP-FPM (isolamento estrito de escopo).
+      - ./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - public # exposto ao Traefik
+      - internal # para alcançar o backend-app (fastcgi)
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_PUBLIC_NETWORK:-public}"
+      # Roteia SOMENTE /api do domínio para o backend (prioridade maior que o front).
+      - "traefik.http.routers.bridge-api.rule=Host(`${APP_DOMAIN:-bridge.solasoftware.com.br}`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.bridge-api.entrypoints=websecure"
+      - "traefik.http.routers.bridge-api.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-meuresolver}"
+      - "traefik.http.routers.bridge-api.priority=10"
+      - "traefik.http.services.bridge-api.loadbalancer.server.port=80"
+
+  # --------------------------------------------------- Frontend (SPA estática)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../infra/Dockerfile.frontend
+      args:
+        # Mesma origem do site -> as chamadas do SPA para a API são same-origin.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://${APP_DOMAIN:-bridge.solasoftware.com.br}/api/v1}
+    restart: unless-stopped
+    volumes:
+      - ./infra/nginx-frontend.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_PUBLIC_NETWORK:-public}"
+      # HTTPS: serve a SPA (catch-all do host, prioridade menor que a API).
+      - "traefik.http.routers.bridge-frontend.rule=Host(`${APP_DOMAIN:-bridge.solasoftware.com.br}`)"
+      - "traefik.http.routers.bridge-frontend.entrypoints=websecure"
+      - "traefik.http.routers.bridge-frontend.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-meuresolver}"
+      - "traefik.http.routers.bridge-frontend.priority=1"
+      - "traefik.http.services.bridge-frontend.loadbalancer.server.port=80"
+      # Redirect HTTP -> HTTPS para todo o host (inclui /api).
+      - "traefik.http.middlewares.bridge-https.redirectscheme.scheme=https"
+      - "traefik.http.routers.bridge-http.rule=Host(`${APP_DOMAIN:-bridge.solasoftware.com.br}`)"
+      - "traefik.http.routers.bridge-http.entrypoints=web"
+      - "traefik.http.routers.bridge-http.middlewares=bridge-https"

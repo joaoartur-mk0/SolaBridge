@@ -15,7 +15,7 @@ class TenantScope implements Scope
     {
         if (auth()->check()) {
             $builder->where(
-                $model->getTable() . ".tenant_id",
+                $model->getTable().'.tenant_id',
                 auth()->user()->tenant_id,
             );
         }
